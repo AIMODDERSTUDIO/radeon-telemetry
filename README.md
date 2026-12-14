@@ -1,46 +1,60 @@
 # Radeon Telemetry
 
-A Windows overlay for **Star Wars Battlefront II (2017)**. See GPU hotspot temperature, game FPS, generated FPS and displayed FPS together. Run it on its own or use the optional AMD Telemetry plugin to start it with Frosty Mod Manager.
+See how many frames **Star Wars Battlefront II (2017)** renders, how many frame generation adds, and how many reach the display. This Windows overlay also shows Radeon GPU hotspot temperature. Run it on its own or start it with the optional AMD Telemetry plugin for Frosty Mod Manager.
 
-## What the numbers mean
+![Horizontal overlay showing a 72 °C hotspot, 83 game FPS, 79 generated FPS and 162 displayed FPS](docs/overlay.png)
 
-| Counter | What it measures |
+*Sample readings from the settings preview. Your results depend on the driver and display mode.*
+
+[Build for Windows](#build-for-windows) · [Frosty plugin](#optional-frosty-plugin) · [Test results](docs/VERIFICATION.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+
+## Build for Windows
+
+This repository distributes source. Start with 64-bit Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and the [.NET Framework 4.8 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework/net48). Hotspot readings require a supported Radeon GPU and driver.
+
+1. [Download the source ZIP](https://github.com/AIMODDERSTUDIO/radeon-telemetry/archive/refs/heads/main.zip) and extract it, or clone the repository.
+2. Open PowerShell in the folder containing `build.ps1`. Run the two commands below.
+3. Right-click **AMD Telemetry Plugin** in the Windows notification area. Select **Show on desktop** to check the layout before opening the game.
+
+```powershell
+.\build.ps1
+& '.\artifacts\Battlefront II Telemetry.exe'
+```
+
+The build runs both tests, downloads [Intel PresentMon 2.6.0 x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.0) and checks its SHA-256. To use an existing download, run `.\build.ps1 -PresentMon 'D:\Tools\PresentMon-2.6.0-x64.exe'`. Keep the overlay executable, `PresentMon.exe` and `PresentMon-LICENSE.txt` together.
+
+## Set up the overlay
+
+Open **Settings** from the tray menu. Choose a horizontal row or a stack and turn on the counters you want. Press **Alt+T** to move the running overlay and press it again to finish.
+
+![Settings window with counter switches, color controls, background opacity and a live sample preview](docs/settings.png)
+
+The plugin and standalone overlay share `%LOCALAPPDATA%\SWBFII Telemetry\overlay-settings.txt`. Back up that file before testing another build.
+
+| Counter | How to read it |
 | --- | --- |
-| GPU hotspot | Junction temperature reported by the Radeon driver through [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX). |
-| Game FPS | Rate of original frames, excluding generated and repeated frames. |
-| Generated FPS | Displayed frames tagged AMD AFMF or Intel XeSS-FG by PresentMon, per second. |
-| Displayed FPS | Rate of distinct display events for the selected swap chain. |
+| Hotspot | Radeon junction temperature reported through [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX). |
+| Game FPS | Original frames per second, excluding generated and repeated frames. |
+| Generated FPS | Displayed frames per second tagged AMD AFMF or Intel XeSS-FG by PresentMon. |
+| Displayed FPS | Distinct display events per second for the selected swap chain. |
 
-A dash means there isn't a usable reading. For example, a driver may omit frame type information. A missing generated FPS reading alone says nothing about whether frame generation is enabled.
+**Why is there a dash?** A dash means the reading is unavailable. Some drivers omit frame type information, so a dash under Generated FPS cannot tell you whether frame generation is on. Frame counters need a running game and access to Windows performance tracing. If the overlay disappears in exclusive fullscreen, try borderless mode.
 
-## Run the standalone overlay
+## Optional Frosty plugin
 
-Use 64-bit Windows with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and the [.NET Framework 4.8 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework/net48). For hotspot readings you also need a supported Radeon GPU and driver.
-
-1. Clone or download this repository. Open PowerShell in the project folder.
-2. Run `.\build.ps1`. This runs the tests, downloads [Intel PresentMon 2.6.0 x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.0) and verifies its SHA-256 before building. To use a local copy, run `.\build.ps1 -PresentMon 'D:\Tools\PresentMon-2.6.0-x64.exe'`.
-3. Run `artifacts\Battlefront II Telemetry.exe`. Keep `PresentMon.exe` and `PresentMon-LICENSE.txt` beside it.
-4. Right-click the tray icon and select **Show on desktop** to check the layout before launching the game. Open **Settings** to choose counters and colors. Press **Alt+T** to move the overlay, then press it again to finish.
-
-If the overlay disappears in exclusive fullscreen, try borderless mode. Frame counters need a running game and access to Windows performance tracing. The overlay and plugin share preferences in `%LOCALAPPDATA%\SWBFII Telemetry\overlay-settings.txt`. Back up that file before experimenting with an existing setup.
-
-## Build the optional Frosty plugin
-
-Point the build at your compatible [Frosty Mod Manager installation](https://github.com/AIMODDERSTUDIO/frosty-bf2-unofficial-releases/releases).
+Use a compatible [Frosty Mod Manager installation](https://github.com/AIMODDERSTUDIO/frosty-bf2-unofficial-releases/releases) under Program Files. Replace the example directory with the folder containing `FrostyCore.dll`, `FrostySdk.dll`, `Microsoft.Web.WebView2.Core.dll` and `Microsoft.Web.WebView2.Wpf.dll`.
 
 ```powershell
 .\build.ps1 -FrostyDir 'C:\Program Files\Frosty Mod Manager'
 ```
 
-The directory must contain FrostyCore.dll, FrostySdk.dll, Microsoft.Web.WebView2.Core.dll and Microsoft.Web.WebView2.Wpf.dll. Use Frosty's **Import Plugin** action for `artifacts\AmdTelemetryPlugin.dll`, restart Frosty and look under **Active Pack → Plugin Tools**. The launcher requires a plugin installation under Program Files.
+In Frosty, choose **Import Plugin**, select `artifacts\AmdTelemetryPlugin.dll`, then restart Frosty. Open **Active Pack → Plugin Tools**. The source build shares the 1.4.2 plugin identity with the earlier package and embeds overlay 1.4.1. If you already use 1.4.2, use a separate installation for testing.
 
-This source build retains the 1.4.2 plugin identity and uses the 1.4.1 overlay code. If you already use 1.4.2, test in a separate installation. Rebuilt helpers extract into a build-specific directory so they can coexist with the original release files.
+## Help verify a driver or report a problem
 
-## Testing and compatibility
+The earlier packaged plugin was tested on a Radeon RX 7900 XTX. [See what has been verified](docs/VERIFICATION.md) and [share a hardware result](CONTRIBUTING.md#hardware-checks). To run the synthetic checks without Frosty, the game or a PresentMon download, use `.\build.ps1 -TestOnly`.
 
-Run `.\build.ps1 -TestOnly` to check frame classification, process and swap chain selection, stale samples and preference handling without downloading PresentMon or installing Frosty.
-
-The earlier packaged plugin was tested on a Radeon RX 7900 XTX. Hardware coverage is limited. A successful source build does not verify live sensor readings. See [Contributing](CONTRIBUTING.md) for the hardware test checklist.
+[Report a bug](https://github.com/AIMODDERSTUDIO/radeon-telemetry/issues/new?template=bug_report.md) · [Contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
 
 ## License
 
