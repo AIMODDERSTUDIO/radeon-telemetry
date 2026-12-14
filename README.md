@@ -56,6 +56,10 @@ The earlier packaged plugin was tested on a Radeon RX 7900 XTX. [See what has be
 
 [Report a bug](https://github.com/AIMODDERSTUDIO/radeon-telemetry/issues/new?template=bug_report.md) · [Contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
 
+## Related project
+
+For mod packs, [Project Cinder](https://github.com/AIMODDERSTUDIO/Project-Cinder) is a separate Windows tool from AI Modder Studio for comparing load orders and spotting shared assets in Battlefront II.
+
 ## License
 
 Copyright © 2026 AI Modder Studio. Original code is licensed under [GNU GPL version 3 only](LICENSE) (SPDX `GPL-3.0-only`). PresentMon has its [own MIT license](third-party/PresentMon-LICENSE.txt). The game, Frosty, WebView2 and Radeon drivers are separate dependencies. This is an independent community project.
